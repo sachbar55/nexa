@@ -1,0 +1,11 @@
+{
+  "name": "hiraf-marketplace",
+  "version": "1.0.0",
+  "description": "Marketplace application for Hiraf",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo 'Error: no test specified' && exit 1"
+  },
+  "author": "sachbar55",
+  "license": "ISC"
+}
