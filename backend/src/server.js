@@ -27,17 +27,27 @@ const app = express();
 // Security headers
 app.use(helmet());
 
-// CORS – allow configured origins (default: all in dev)
-const allowedOrigins = process.env.ALLOWED_ORIGINS
-  ? process.env.ALLOWED_ORIGINS.split(',')
-  : '*';
+// CORS – restrict to configured origins; falls back to localhost in development
+const rawOrigins = process.env.ALLOWED_ORIGINS;
+const allowedOrigins = rawOrigins
+  ? rawOrigins.split(',').map((o) => o.trim())
+  : ['http://localhost:3001', 'http://localhost:8080'];
 
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      // Allow server-to-server calls (no Origin header) in non-production
+      if (!origin && process.env.NODE_ENV !== 'production') {
+        return callback(null, true);
+      }
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
-    credentials: allowedOrigins !== '*',
+    credentials: true,
   }),
 );
 

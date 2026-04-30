@@ -72,7 +72,7 @@ router.get('/dashboard/kpis', async (req, res, next) => {
       },
       requests: {
         total: parseInt(kpis.total_requests, 10),
-        response_rate: parseFloat(kpis.response_rate || 0).toFixed(2),
+        response_rate: parseFloat(parseFloat(kpis.response_rate || 0).toFixed(2)),
       },
       missions: {
         total: parseInt(kpis.total_missions, 10),
@@ -82,7 +82,7 @@ router.get('/dashboard/kpis', async (req, res, next) => {
         gmv_total: parseFloat(kpis.gmv_total || 0),
       },
       quality: {
-        avg_rating: parseFloat(kpis.avg_rating || 0).toFixed(2),
+        avg_rating: parseFloat(parseFloat(kpis.avg_rating || 0).toFixed(2)),
         open_anomalies: parseInt(kpis.open_anomalies, 10),
       },
     });

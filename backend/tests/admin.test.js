@@ -96,7 +96,7 @@ describe('GET /api/admin/dashboard/kpis', () => {
       verified_artisans: 180,
     });
     expect(res.body.finance.gmv_total).toBe(1250000);
-    expect(res.body.quality.avg_rating).toBe('4.35');
+    expect(res.body.quality.avg_rating).toBe(4.35);
     expect(res.body.missions.completed).toBe(540);
   });
 
