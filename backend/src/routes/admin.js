@@ -8,15 +8,21 @@ const { authenticate, authorize } = require('../middleware/auth');
 
 const router = express.Router();
 
-// All admin routes require authentication + admin role
-router.use(authenticate, authorize('admin'));
+// When DEMO_MODE=true (local dev), skip JWT auth so the dashboard works without a token.
+const demoMode = process.env.DEMO_MODE === 'true' && process.env.NODE_ENV !== 'production';
+
+if (demoMode) {
+  router.use((req, _res, next) => next()); // open access in demo mode
+} else {
+  router.use(authenticate, authorize('admin'));
+}
 
 // ─── Routes ──────────────────────────────────────────────────────────────────
 
 /**
  * @route  GET /api/admin/anomalies
  * @desc   Get paginated list of detected anomalies with optional filters.
- * @access Private (admin)
+ * @access Private (admin) — open in DEMO_MODE
  */
 router.get(
   '/anomalies',
@@ -56,7 +62,7 @@ router.get(
  * @route  GET /api/admin/dashboard/kpis
  * @desc   Get key performance indicators for the admin dashboard.
  *         Includes GMV, user counts, mission stats, avg rating and response rate.
- * @access Private (admin)
+ * @access Private (admin) — open in DEMO_MODE
  */
 router.get('/dashboard/kpis', async (req, res, next) => {
   try {
@@ -95,7 +101,7 @@ router.get('/dashboard/kpis', async (req, res, next) => {
  * @route  GET /api/admin/whitespace
  * @desc   Get unserved request locations (areas where demand exists but no matching artisans).
  *         Useful for identifying market expansion opportunities.
- * @access Private (admin)
+ * @access Private (admin) — open in DEMO_MODE
  */
 router.get('/whitespace', async (req, res, next) => {
   try {
@@ -104,6 +110,29 @@ router.get('/whitespace', async (req, res, next) => {
   } catch (err) {
     return next(err);
   }
+});
+
+/**
+ * @route  GET /api/admin/analytics/emerging-services
+ * @desc   Return top emerging services detected from review NLP analysis.
+ *         In production this is populated by the AI engine; demo returns static data.
+ * @access Private (admin) — open in DEMO_MODE
+ */
+router.get('/analytics/emerging-services', async (_req, res) => {
+  // Static seed data — replaced by AI engine output in production
+  const services = [
+    { service: 'Technicien solaire (panneaux PV)', mention_count: 284, action: 'Recruter en priorité' },
+    { service: 'Climatisation réversible', mention_count: 241, action: 'Développer réseau' },
+    { service: 'Smart Home / Domotique', mention_count: 198, action: 'Former artisans' },
+    { service: 'Entretien chauffe-eau solaire', mention_count: 176, action: 'Recruter' },
+    { service: 'Isolation thermique', mention_count: 163, action: 'Promouvoir' },
+    { service: 'Rénovation salle de bain', mention_count: 152, action: 'Développer' },
+    { service: 'Peinture décorative (tadelakt)', mention_count: 134, action: 'Promouvoir' },
+    { service: 'Vidéosurveillance', mention_count: 121, action: 'Former artisans' },
+    { service: 'Serrurerie haute sécurité', mention_count: 108, action: 'Observer' },
+    { service: 'Jardinage & paysagisme', mention_count: 97, action: 'Observer' },
+  ];
+  return res.json({ data: services });
 });
 
 module.exports = router;

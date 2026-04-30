@@ -31,7 +31,7 @@ app.use(helmet());
 const rawOrigins = process.env.ALLOWED_ORIGINS;
 const allowedOrigins = rawOrigins
   ? rawOrigins.split(',').map((o) => o.trim())
-  : ['http://localhost:3001', 'http://localhost:8080'];
+  : ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:8080'];
 
 app.use(
   cors({
