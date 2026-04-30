@@ -1,40 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000';
+// Server-side proxy URL — use Docker internal name in container, localhost for local dev
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { proxy: string[] } }
-) {
-  return proxyRequest(request, params.proxy, 'GET');
+// In Next.js 15, params is a Promise that must be awaited in Route Handlers.
+type Params = Promise<{ proxy: string[] }>;
+
+export async function GET(request: NextRequest, { params }: { params: Params }) {
+  return proxyRequest(request, (await params).proxy, 'GET');
 }
 
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { proxy: string[] } }
-) {
-  return proxyRequest(request, params.proxy, 'POST');
+export async function POST(request: NextRequest, { params }: { params: Params }) {
+  return proxyRequest(request, (await params).proxy, 'POST');
 }
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { proxy: string[] } }
-) {
-  return proxyRequest(request, params.proxy, 'PUT');
+export async function PUT(request: NextRequest, { params }: { params: Params }) {
+  return proxyRequest(request, (await params).proxy, 'PUT');
 }
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { proxy: string[] } }
-) {
-  return proxyRequest(request, params.proxy, 'DELETE');
+export async function DELETE(request: NextRequest, { params }: { params: Params }) {
+  return proxyRequest(request, (await params).proxy, 'DELETE');
 }
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: { proxy: string[] } }
-) {
-  return proxyRequest(request, params.proxy, 'PATCH');
+export async function PATCH(request: NextRequest, { params }: { params: Params }) {
+  return proxyRequest(request, (await params).proxy, 'PATCH');
 }
 
 async function proxyRequest(
