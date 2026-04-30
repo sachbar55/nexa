@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const BACKEND_URL_DEFAULT = 'http://localhost:3001'; // matches backend default PORT
+
 const nextConfig = {
   reactStrictMode: true,
   // Enable standalone output for Docker builds
@@ -9,7 +11,7 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: `${process.env.BACKEND_URL || 'http://localhost:3001'}/api/:path*`,
+        destination: `${process.env.BACKEND_URL || BACKEND_URL_DEFAULT}/api/:path*`,
       },
     ];
   },
