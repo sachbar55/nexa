@@ -1,0 +1,63 @@
+version: '3.9'
+
+services:
+  # ─── PostgreSQL Database ──────────────────────────────────────────────────
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hiraf_db
+      POSTGRES_USER: hiraf
+      POSTGRES_PASSWORD: hiraf_local
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Auto-create schema and seed data on first run
+      - ./backend/migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./backend/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hiraf -d hiraf_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # ─── Backend API (Node.js + Express) ──────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: postgresql://hiraf:hiraf_local@db:5432/hiraf_db
+      JWT_SECRET: local-dev-jwt-secret-change-in-production
+      PORT: 3001
+      NODE_ENV: development
+      ALLOWED_ORIGINS: http://localhost:3000
+      DEMO_MODE: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ─── Web Dashboard (Next.js) ───────────────────────────────────────────────
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        # Browser-visible API URL: must be accessible from the user's browser
+        NEXT_PUBLIC_API_URL: http://localhost:3001
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Internal Docker-network URL for SSR/proxy rewrites
+      BACKEND_URL: http://backend:3001
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
